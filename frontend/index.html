@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini AI Chatbot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat history">
+      <div class="sidebar-header">
+        <button id="newChatBtn" class="btn-new-chat" type="button" title="Start a new conversation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New Chat</span>
+        </button>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Recent Conversations</div>
+
+      <nav id="conversationList" class="conversation-list" aria-label="Saved conversations">
+        <!-- Conversations rendered dynamically -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="clearAllHistoryBtn" class="btn-sidebar-danger" type="button" title="Delete all saved conversations">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </svg>
+          <span>Clear All History</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn" type="button" aria-label="Toggle sidebar" title="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+          <div class="brand">
+            <span class="brand-logo" aria-hidden="true">✦</span>
+            <h1 class="brand-title">Mini AI Chatbot</h1>
+          </div>
+          <span id="statusBadge" class="status-badge" title="Backend connection status">Connecting…</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="clearChatBtn" class="btn-subtle" type="button" title="Clear messages in current chat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6l-1 14H6L5 6" />
+            </svg>
+            <span class="hide-xs">Clear Chat</span>
+          </button>
+
+          <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle dark and light mode" title="Toggle theme">
+            <svg id="sunIcon" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg id="moonIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Demo Mode / Notice Banner -->
+      <div id="modeBanner" class="mode-banner hidden" role="status">
+        <span class="mode-banner-dot" aria-hidden="true"></span>
+        <span id="modeBannerText"></span>
+        <button id="dismissBannerBtn" class="mode-banner-close" type="button" aria-label="Dismiss notice">×</button>
+      </div>
+
+      <!-- Chat Viewport -->
+      <section id="chatViewport" class="chat-viewport" aria-live="polite">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="welcome-screen">
+          <div class="welcome-emblem" aria-hidden="true">✦</div>
+          <h2 class="welcome-heading">How can I help you today?</h2>
+          <p class="welcome-subtext">
+            Ask a question, brainstorm ideas, debug code, or explore a topic. Your conversations stay organized in the sidebar.
+          </p>
+
+          <div class="starter-grid">
+            <button class="starter-card" type="button" data-prompt="Explain how REST APIs and Server-Sent Events work in simple terms.">
+              <span class="starter-icon" aria-hidden="true">💡</span>
+              <span class="starter-title">Explain a concept</span>
+              <span class="starter-desc">REST APIs &amp; real-time SSE streaming</span>
+            </button>
+
+            <button class="starter-card" type="button" data-prompt="Write a clean Python function to validate email addresses and explain how it works.">
+              <span class="starter-icon" aria-hidden="true">💻</span>
+              <span class="starter-title">Write clean code</span>
+              <span class="starter-desc">Python email validator with explanation</span>
+            </button>
+
+            <button class="starter-card" type="button" data-prompt="Give me 5 practical tips for building fast, accessible web interfaces.">
+              <span class="starter-icon" aria-hidden="true">🎨</span>
+              <span class="starter-title">UI &amp; UX best practices</span>
+              <span class="starter-desc">5 tips for modern web apps</span>
+            </button>
+
+            <button class="starter-card" type="button" data-prompt="Help me plan a productive 2-hour study session for learning FastAPI.">
+              <span class="starter-icon" aria-hidden="true">🧭</span>
+              <span class="starter-title">Plan &amp; organize</span>
+              <span class="starter-desc">2-hour FastAPI learning roadmap</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Message List -->
+        <div id="messagesContainer" class="messages-container hidden"></div>
+      </section>
+
+      <!-- Scroll to bottom floating button -->
+      <button id="scrollBottomBtn" class="scroll-bottom-btn hidden" type="button" aria-label="Scroll to latest message" title="Scroll to bottom">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M19 12l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <!-- Error Toast / Inline Alert -->
+      <div id="errorBanner" class="error-banner hidden" role="alert">
+        <div class="error-banner-content">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span id="errorMessageText">Something went wrong.</span>
+        </div>
+        <div class="error-banner-actions">
+          <button id="retryBtn" class="btn-retry hidden" type="button">Retry</button>
+          <button id="dismissErrorBtn" class="icon-btn-sm" type="button" aria-label="Dismiss error">×</button>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <footer class="composer-wrapper">
+        <form id="chatForm" class="composer-box" novalidate>
+          <textarea
+            id="messageInput"
+            class="composer-input"
+            rows="1"
+            maxlength="16000"
+            placeholder="Ask anything… (Enter to send, Shift+Enter for new line)"
+            aria-label="Message input"
+          ></textarea>
+
+          <div class="composer-actions">
+            <button id="stopBtn" class="btn-stop hidden" type="button" title="Stop generating">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="5" y="5" width="14" height="14" rx="2" />
+              </svg>
+              <span>Stop</span>
+            </button>
+
+            <button id="sendBtn" class="btn-send" type="submit" disabled aria-label="Send message" title="Send message (Enter)">
+              <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+              <span id="sendSpinner" class="spinner hidden" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+        <p class="composer-hint">AI can make mistakes. Verify important information. API keys stay securely on the server.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/static/js/markdown.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/ui.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
